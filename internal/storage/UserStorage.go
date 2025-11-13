@@ -12,6 +12,10 @@ type UserStorage struct {
 	c *pgx.Conn
 }
 
+func NewUserStorage(conn *pgx.Conn) *UserStorage {
+	return &UserStorage{c: conn}
+}
+
 func (u *UserStorage) GetAll() ([]models.User, error) {
 	rows, err := u.c.Query(context.Background(), "SELECT * FROM users")
 	if err != nil {
