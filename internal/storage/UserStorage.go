@@ -21,11 +21,14 @@ func (u *UserStorage) GetAll() ([]models.User, error) {
 	if err != nil {
 		return nil, errors.New("failed to get users")
 	}
+
 	defer rows.Close()
+
 	users, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.User])
 	if err != nil {
 		return nil, errors.New("failed to get users")
 	}
+
 	return users, nil
 }
 func (u *UserStorage) CreateUser(name string) error {
@@ -33,6 +36,7 @@ func (u *UserStorage) CreateUser(name string) error {
 	if err != nil {
 		return errors.New("Failed to insert user")
 	}
+
 	return nil
 }
 func (u *UserStorage) UpdateUser(id int, name string) error {
@@ -40,6 +44,7 @@ func (u *UserStorage) UpdateUser(id int, name string) error {
 	if err != nil {
 		return errors.New("failed to update user")
 	}
+
 	return nil
 }
 func (u *UserStorage) DeleteUser(id int) error {
@@ -47,5 +52,6 @@ func (u *UserStorage) DeleteUser(id int) error {
 	if err != nil {
 		return errors.New("Failed to delete user")
 	}
+
 	return nil
 }

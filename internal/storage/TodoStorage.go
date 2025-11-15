@@ -20,10 +20,12 @@ func (t *TodoStorage) GetAll() ([]models.TodoResponse, error) {
 	if err != nil {
 		return nil, err
 	}
+
 	todos, err := pgx.CollectRows(rows, pgx.RowToStructByName[models.TodoResponse])
 	if err != nil {
 		return nil, err
 	}
+
 	return todos, nil
 }
 
@@ -32,6 +34,7 @@ func (t *TodoStorage) CreateTodo(r models.TodoRequest) error {
 	if err != nil {
 		return err
 	}
+
 	return nil
 }
 
@@ -40,6 +43,7 @@ func (t *TodoStorage) UpdateTodo(r models.TodoRequest, id int) error {
 	if err != nil {
 		return err
 	}
+
 	return nil
 }
 func (t *TodoStorage) DeleteTodo(id int) error {
@@ -47,5 +51,6 @@ func (t *TodoStorage) DeleteTodo(id int) error {
 	if err != nil {
 		return err
 	}
+
 	return nil
 }

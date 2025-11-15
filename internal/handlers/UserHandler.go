@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"firstapi/internal/models"
 	"firstapi/internal/storage"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -22,49 +23,62 @@ func (u *UserHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	users, err := u.store.GetAll()
 	if err != nil {
 		http.Error(w, "Unable to get users", http.StatusInternalServerError)
+		log.Println("Error:", err.Error())
 	}
+
 	data, error := json.Marshal(users)
 	if error != nil {
 		http.Error(w, "Unable to return users", http.StatusInternalServerError)
-	} else {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusOK)
-		w.Write(data)
+		return
 	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write(data)
 }
 
 func (u *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req models.UserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
+		log.Println("Error:", err.Error())
 	}
-	error := u.store.CreateUser(req.Name)
-	if error != nil {
-		http.Error(w, error.Error(), http.StatusInternalServerError)
-	} else {
-		w.WriteHeader(http.StatusCreated)
+
+	err := u.store.CreateUser(req.Name)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
 	}
+
+	w.WriteHeader(http.StatusCreated)
 }
 func (u *UserHandler) Update(w http.ResponseWriter, r *http.Request) {
 	idForUpdate := chi.URLParam(r, "id")
 	id, _ := strconv.Atoi(idForUpdate)
+
 	var req models.UserRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid json", http.StatusBadRequest)
+		log.Println("Error:", err.Error())
 	}
-	error := u.store.UpdateUser(id, req.Name)
-	if error != nil {
+
+	err := u.store.UpdateUser(id, req.Name)
+	if err != nil {
 		http.Error(w, "Unable to update user", http.StatusInternalServerError)
-	} else {
-		w.WriteHeader(http.StatusOK)
+		log.Println("Error:", err.Error())
+		return
 	}
+
+	w.WriteHeader(http.StatusOK)
 }
 func (u *UserHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idForUpdate := chi.URLParam(r, "id")
 	id, _ := strconv.Atoi(idForUpdate)
+
 	if error := u.store.DeleteUser(id); error != nil {
 		http.Error(w, "Unable to delete user", http.StatusInternalServerError)
-	} else {
-		w.WriteHeader(http.StatusOK)
+		return
 	}
+	w.WriteHeader(http.StatusOK)
+
 }
